@@ -46,29 +46,20 @@ const createSpeaker = async ({
   };
 
   if (key) {
-    db.collection(SPEAKERS_COLLECTION)
-      .doc(key)
-      .get()
-      .then(async (doc: any) => {
-        if (doc.exists) {
-          await db
-            .collection(SPEAKERS_COLLECTION)
-            .doc(key)
-            .set(data, { merge: true });
+    const speakerRef = db.collection(SPEAKERS_COLLECTION).doc(key);
+    const existingSpeaker = await speakerRef.get();
 
-          const speaker = await db
-            .collection(SPEAKERS_COLLECTION)
-            .doc(key)
-            .get();
+    if (!existingSpeaker.exists) {
+      throw new Error("Doc does not exist.");
+    }
 
-          return {
-            ...speaker.data(),
-            key: speaker.id,
-          };
-        } else {
-          throw new Error("Doc does not exist.");
-        }
-      });
+    await speakerRef.set(data, { merge: true });
+    const speaker = await speakerRef.get();
+
+    return {
+      ...speaker.data(),
+      key: speaker.id,
+    };
   } else {
     const speakerRef = await db.collection(SPEAKERS_COLLECTION).add(data);
     const speaker = await speakerRef.get();
