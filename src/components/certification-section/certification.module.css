@@ -2,6 +2,12 @@
   text-align: center;
 }
 
+.container {
+  width: min(calc(100% - 2rem), var(--content-width));
+  margin: 0 auto;
+  padding: clamp(3rem, 7vw, 6rem) 0;
+}
+
 .Title::after {
   background: linear-gradient(
     90deg,

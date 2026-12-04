@@ -1,86 +1,74 @@
-/* eslint-disable @next/next/no-img-element */
-/* eslint-disable @next/next/no-html-link-for-pages */
-import { useEffect, useRef, useState } from "react";
-import configValues from "helpers/config";
+import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import styles from "./navbar.module.css";
 
 export const Navbar = () => {
-  const lastScrollTop = useRef(0);
-  const [isNavbarVisible, setIsNavbarVisible] = useState(true);
-
-  useEffect(() => {
-    window.addEventListener(
-      "scroll",
-      () => {
-        var { pageYOffset } = window;
-        if (pageYOffset > lastScrollTop.current) {
-          setIsNavbarVisible(false);
-        } else if (pageYOffset < lastScrollTop.current) {
-          setIsNavbarVisible(true);
-        }
-        lastScrollTop.current = pageYOffset <= 0 ? 0 : pageYOffset;
-      },
-      { passive: true }
-    );
-  }, []);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
-    <nav
-      className={`${styles.navbar} ${isNavbarVisible ? styles.visible : ""}`}
-    >
+    <nav className={styles.navbar} aria-label="Navegação principal">
       <div className={styles.logoContainer}>
-        <a href="/">
-          <img src="/devfestCerradoHorizontal.png" width={200} alt="" />
-        </a>
+        <Link href="/" aria-label="DevFest Cerrado — página inicial">
+          <Image
+            src="/devfestCerradoHorizontal.webp"
+            width={200}
+            height={34}
+            alt="DevFest Cerrado"
+            decoding="async"
+            unoptimized
+          />
+        </Link>
       </div>
-      <ul className={styles.navItems}>
+      <button
+        type="button"
+        className={`${styles.menuToggle} ${isMenuOpen ? styles.menuOpen : ""}`}
+        aria-expanded={isMenuOpen}
+        aria-controls="primary-navigation"
+        aria-label={isMenuOpen ? "Fechar menu" : "Abrir menu"}
+        onClick={() => setIsMenuOpen((open) => !open)}
+      >
+        <span />
+        <span />
+        <span />
+      </button>
+      <ul
+        id="primary-navigation"
+        className={`${styles.navItems} ${isMenuOpen ? styles.navItemsOpen : ""}`}
+        onClick={() => setIsMenuOpen(false)}
+      >
         <li>
-          <a className={styles.navItem} href="/">
+          <Link className={styles.navItem} href="/">
             Home
-          </a>
+          </Link>
         </li>
         <li>
-          <a className={styles.navItem} href="/about">
+          <Link className={styles.navItem} href="/about">
             Sobre
-          </a>
+          </Link>
         </li>
-        {/* <li>
-          <a className={styles.navItem} href="#certificate">
-            Certificado
-          </a>
-        </li> */}
         <li>
-          <a className={styles.navItem} href="/speakers">
+          <Link className={styles.navItem} href="/speakers">
             Palestrantes
-          </a>
+          </Link>
         </li>
         <li>
-          <a className={styles.navItem} href="#schedule">
+          <Link className={styles.navItem} href="/#schedule">
             Agenda
-          </a>
+          </Link>
         </li>
-         {/* <li>
-          <a className={styles.navItem} href="/mentorias">
-            Mentorias
-          </a>
-        </li> */}
-        {/* <li>
-          <a className={styles.navItem} href="#album">
-            Álbum
-          </a>
-        </li> */}
         <li>
-          <a className={styles.navItem} href="/sponsors">
+          <Link className={styles.navItem} href="/sponsors">
             Patrocinadores
-          </a>
+          </Link>
         </li>
         <li>
-          <a
+          <Link
             className={`${styles.navItem} ${styles.navItemRegister}`}
-            href="#tickets"
+            href="/#tickets"
           >
             Inscreva-se
-          </a>
+          </Link>
         </li>
       </ul>
     </nav>

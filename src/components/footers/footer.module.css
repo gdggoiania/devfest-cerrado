@@ -1,180 +1,189 @@
 .footerContainer {
-  width: 100%;
-  font-weight: 600;
   display: flex;
+  width: 100%;
   flex-direction: column;
-  gap: 30px;
   align-items: center;
-  justify-content: space-between;
-  color: var(--blue);
-  background-color: var(--white);
-  list-style: none;
-  padding: 20px 0 0;
-  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14),
-    0 1px 10px 0 rgba(0, 0, 0, 0.12);
-}
-
-.footerNavlink {
-  color: var(--blue);
-}
-
-.footerNavlink:hover {
-  color: var(--white);
-  background-color: var(--blue);
-  transition: background-color 0.5s;
-  border-radius: 0.5rem;
-}
-
-.registerButton {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  border-radius: 0.5rem;
-  background: var(--halftoneBlue);
-  overflow: hidden;
-  cursor: pointer;
-  border: none;
-}
-
-.registerButton span {
-  text-align: center;
-  text-decoration: none;
-  width: 100%;
-  color: var(--white);
-  z-index: 20;
-  transition: all 0.3s ease-in-out;
-}
-
-.registerButton:hover span {
-  color: var(--white);
-  animation: scaleUp 0.3s ease-in-out;
-}
-
-.registerButton:after {
-  content: "";
-  width: 0%;
-  height: 100%;
-  background: var(--blue);
-  position: absolute;
-  transition: all 0.4s ease-in-out;
-  right: 0;
-}
-
-.registerButton:hover::after {
-  right: auto;
-  left: 0;
-  width: 100%;
-}
-
-@keyframes scaleUp {
-  0% {
-    transform: scale(1);
-  }
-
-  50% {
-    transform: scale(0.95);
-  }
-
-  100% {
-    transform: scale(1);
-  }
+  gap: 1.5rem;
+  padding: 2rem 1rem;
+  background: #202124;
+  color: #fff;
 }
 
 .footerLinks {
   display: flex;
-  flex-direction: row;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.footerNavlink {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.65rem 0.8rem;
+  border-radius: 0.6rem;
+  color: rgb(255 255 255 / 82%);
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.footerNavlink:hover {
+  background: rgb(255 255 255 / 10%);
+  color: #fff;
+}
+
+.registerButton {
+  background: var(--blue);
+  color: #fff;
+}
+
+.registerButton:hover {
+  background: #2f6fdb;
+  color: #fff;
+}
+
+.registerButton span {
+  color: inherit;
+}
+
+.footerEventInfo {
+  display: grid;
+  width: min(100%, 720px);
+  gap: 1rem;
+  padding: 1.15rem;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 5%);
+}
+
+.footerEventDetails {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.footerEventItem {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 0.75rem;
+  color: rgb(255 255 255 / 86%);
+  text-align: left;
+}
+
+.footerEventIcon {
+  flex: 0 0 auto;
+  margin-top: 0.15rem;
+  color: #8ab4f8;
+}
+
+.footerEventText {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.25rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.footerEventLabel {
+  color: rgb(255 255 255 / 65%);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.footerActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.footerMapAction {
+  display: inline-flex;
+  width: 100%;
+  min-height: 2.65rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.7rem 0.15rem 0;
+  border-top: 1px solid rgb(255 255 255 / 12%);
+  color: #a9c7ff;
+  font-size: 0.88rem;
+  font-weight: 650;
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.footerMapAction:hover {
+  color: #fff;
+}
+
+.footerAction {
+  display: inline-flex;
+  min-height: 2.65rem;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: 999px;
+  color: rgb(255 255 255 / 86%);
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.footerAction:hover {
+  border-color: rgb(255 255 255 / 30%);
+  background: rgb(255 255 255 / 10%);
+  color: #fff;
 }
 
 .footerSocial {
   display: flex;
-  flex-direction: row;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px;
-}
-
-.footerSocial h6 {
+  justify-content: center;
+  gap: 0.75rem;
+  color: rgb(255 255 255 / 75%);
   text-align: center;
 }
 
-.facebook {
-  padding: 10px;
-}
-
-.facebook:hover {
-  background-color: #3a5998;
-  border-radius: 50%;
-  transition: all 0.3s ease;
-}
-
-.instagram {
-  padding: 10px;
+.instagram,
+.linkedin {
+  padding: 0.7rem;
 }
 
 .instagram:hover {
-  background-color: #e1306c;
-  border-radius: 50%;
-  transition: all 0.3s ease;
-  padding: 10px;
-}
-
-.xtwitter {
-  padding: 10px;
-}
-
-.xtwitter:hover {
-  background-color: #040000;
-  border-radius: 50%;
-  transition: all 0.3s ease;
-  padding: 10px;
-}
-
-.linkedin {
-  padding: 10px;
+  background: #e1306c;
 }
 
 .linkedin:hover {
-  background-color: #0084bf;
-  border-radius: 50%;
-  transition: all 0.3s ease;
-  padding: 10px;
+  background: #0084bf;
 }
 
-.codigoConduta {
-  display: flex;
-  flex-direction: row;
-  gap: 0.5rem;
-}
-
-@media only screen and (max-width: 1023px) {
+@media (max-width: 600px) {
   .footerContainer {
-    flex-direction: column;
-    gap: 20px;
+    gap: 1rem;
+    padding: 1.5rem 1rem;
   }
 
   .footerLinks {
-    flex-direction: column;
-  }
-}
-
-@media only screen and (max-width: 767px) {
-  .footerContainer {
-    gap: 5px;
+    width: min(100%, 400px);
   }
 
-  .footerSocial {
-    flex-direction: column;
+  .footerEventDetails {
+    grid-template-columns: 1fr;
   }
-}
 
-.linkHover:hover {
-  color: var(--halftoneBlue);
-}
+  .footerEventInfo {
+    padding: 1rem;
+  }
 
-.rt {
-  font-size: 1.2rem;
+  .footerEventItem {
+    padding: 0;
+  }
 }

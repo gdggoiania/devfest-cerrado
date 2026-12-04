@@ -8,6 +8,7 @@ import {
   writeFile,
 } from "node:fs/promises";
 import path from "node:path";
+import sharp from "sharp";
 import { GoogleAuth } from "google-auth-library";
 import { fileURLToPath } from "node:url";
 
@@ -16,7 +17,7 @@ const DRIVE_API = "https://www.googleapis.com/drive/v3/files";
 const PUBLIC_DIR = path.resolve("public");
 const SCHEDULE_RANGE_NAME = "Programação Completa";
 const SPEAKER_RANGE_NAME = "Palestrantes";
-const DEFAULT_SPEAKER_PHOTO = "/speakers/aDefinir.png";
+const DEFAULT_SPEAKER_PHOTO = "/speakers/aDefinir.webp";
 
 const normalize = (value) =>
   String(value ?? "")
@@ -451,7 +452,7 @@ const readMediaManifest = async (filePath) => {
 const isDriveFileUnavailable = (error) =>
   [403, 404].includes(error?.response?.status);
 
-const useDefaultSpeakerPhoto = (speaker, reason) => {
+const setDefaultSpeakerPhoto = (speaker, reason) => {
   console.warn(
     `Aviso: ${reason} para "${speaker.name}". Usando a imagem padrão.`
   );
@@ -473,7 +474,7 @@ const downloadSpeakerPhotos = async (client, speakers, edition) => {
     try {
       fileId = driveFileId(speaker.photoSource);
     } catch {
-      useDefaultSpeakerPhoto(
+      setDefaultSpeakerPhoto(
         speaker,
         "o link da foto não é um arquivo do Google Drive reconhecido"
       );
@@ -489,7 +490,7 @@ const downloadSpeakerPhotos = async (client, speakers, edition) => {
       metadata = response.data;
     } catch (error) {
       if (isDriveFileUnavailable(error)) {
-        useDefaultSpeakerPhoto(
+        setDefaultSpeakerPhoto(
           speaker,
           "a foto não está acessível pela conta de serviço"
         );
@@ -500,7 +501,7 @@ const downloadSpeakerPhotos = async (client, speakers, edition) => {
       );
     }
 
-    const extension = fileExtension(metadata.mimeType);
+    fileExtension(metadata.mimeType);
     if (
       !Number.isFinite(Number(metadata.size)) ||
       Number(metadata.size) <= 0 ||
@@ -511,7 +512,7 @@ const downloadSpeakerPhotos = async (client, speakers, edition) => {
       );
     }
     const speakerFileId = safePathSegment(speaker.id);
-    const photoPath = `/event-media/${edition}/speakers/${speakerFileId}${extension}`;
+    const photoPath = `/event-media/${edition}/speakers/${speakerFileId}.webp`;
     const target = path.join(PUBLIC_DIR, photoPath.slice(1));
     const sourceHash = createHash("sha256").update(fileId).digest("hex");
     const previous = previousManifest.speakers?.[speaker.id];
@@ -520,8 +521,10 @@ const downloadSpeakerPhotos = async (client, speakers, edition) => {
       previous?.sourceHash === sourceHash &&
       previous?.checksum === metadata.md5Checksum &&
       previous?.photoPath === photoPath &&
-      (await matchesChecksum(target, metadata.md5Checksum));
+      previous?.outputChecksum &&
+      (await matchesChecksum(target, previous.outputChecksum));
     let checksum = metadata.md5Checksum ?? "";
+    let outputChecksum = previous?.outputChecksum ?? "";
     if (!unchanged) {
       let media;
       try {
@@ -533,7 +536,7 @@ const downloadSpeakerPhotos = async (client, speakers, edition) => {
         media = Buffer.from(response.data);
       } catch (error) {
         if (isDriveFileUnavailable(error)) {
-          useDefaultSpeakerPhoto(
+          setDefaultSpeakerPhoto(
             speaker,
             "a foto não está acessível pela conta de serviço"
           );
@@ -547,8 +550,14 @@ const downloadSpeakerPhotos = async (client, speakers, edition) => {
         throw new Error(`A foto de "${speaker.name}" excede o limite de 10 MB.`);
       }
       checksum ||= createHash("md5").update(media).digest("hex");
-      if (!(await hasSameContent(target, media))) {
-        await writeAtomically(target, media);
+      const optimizedMedia = await sharp(media)
+        .rotate()
+        .resize(256, 256, { fit: "inside", withoutEnlargement: true })
+        .webp({ quality: 74, effort: 4 })
+        .toBuffer();
+      outputChecksum = createHash("md5").update(optimizedMedia).digest("hex");
+      if (!(await hasSameContent(target, optimizedMedia))) {
+        await writeAtomically(target, optimizedMedia);
         changed = true;
       }
     }
@@ -556,6 +565,7 @@ const downloadSpeakerPhotos = async (client, speakers, edition) => {
     manifest.speakers[speaker.id] = {
       sourceHash,
       checksum,
+      outputChecksum,
       photoPath,
     };
     speaker.photo = photoPath;

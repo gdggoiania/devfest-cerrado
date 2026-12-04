@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-img-element */
 import React, { useState } from "react";
 import Image from "next/image";
 import { Speaker } from "models/speaker";
@@ -9,20 +8,40 @@ interface SpeakerCardProps extends Speaker {}
 
 const SpeakerCard: React.FC<SpeakerCardProps> = (speaker) => {
   const [modalOpen, setModalOpen] = useState(false);
-  const modalToggle = () => setModalOpen(!modalOpen);
+  const modalToggle = () => setModalOpen((open) => !open);
+  const initials =
+    speaker.name
+      ?.trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part.charAt(0))
+      .join("")
+      .toUpperCase() || "?";
 
   return (
-    <>
-      <Image
-        className={styles.card_image}
-        src={speaker.photo || "/speakers/aDefinir.png"}
-        alt={`Foto de ${speaker.name}`}
-        width={250}
-        height={250}
-        unoptimized
+    <article className={styles.speaker_card}>
+      <button
+        type="button"
+        className={styles.speaker_image_button}
+        aria-label={`Ver detalhes de ${speaker.name}`}
         onClick={modalToggle}
-        loading="lazy"
-      />
+      >
+        {speaker.photo ? (
+          <Image
+            className={styles.card_image}
+            src={speaker.photo}
+            alt=""
+            width={250}
+            height={250}
+            unoptimized
+            loading="lazy"
+          />
+        ) : (
+          <span className={styles.card_avatar_placeholder} aria-hidden="true">
+            {initials}
+          </span>
+        )}
+      </button>
       <h2 className={styles.card_name}>{speaker.name}</h2>
       {speaker.tech && <p className={styles.card_topic}>{speaker.tech}</p>}
       <SpeakerModal
@@ -30,7 +49,7 @@ const SpeakerCard: React.FC<SpeakerCardProps> = (speaker) => {
         modalOpen={modalOpen}
         modalToggle={modalToggle}
       />
-    </>
+    </article>
   );
 };
 

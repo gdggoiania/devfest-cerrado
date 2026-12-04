@@ -1,32 +1,43 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# DevFest Cerrado
+
+Site do evento feito com Next.js e exportação estática.
 
 ## Getting Started
 
-First, run the development server:
+Instale as dependências e inicie a prévia local:
 
 ```bash
+npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+## Fotos de palestrantes
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+Não é necessário editar ou recortar manualmente as fotos. Para uma nova edição,
+adicione a foto original ao Google Drive e preencha a coluna **Link da foto** na
+aba **Palestrantes** da planilha. Compartilhe o arquivo com a conta de serviço
+usada pelo workflow de sincronização.
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+Durante a sincronização, o site baixa a foto original, gera uma versão WebP
+otimizada para o card e preenche o campo `photo` com o caminho público
+correspondente. A imagem otimizada fica em
+`public/event-media/<edição>/speakers/<id>.webp`. Por exemplo:
 
-## Learn More
+```ts
+{
+  id: "ana-silva",
+  name: "Ana Silva",
+  photo: "/event-media/2027/speakers/ana-silva.webp",
+}
+```
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+O card usa esse caminho diretamente e ajusta a exibição com `object-fit: cover`:
+o arquivo original permanece intacto e só o enquadramento visual é cortado para
+caber no avatar. Se os dados forem mantidos manualmente no código, coloque a
+foto dentro de `public/` e informe o caminho a partir dela, por exemplo
+`photo: "/speakers/2027/ana-silva.jpg"`. Sem foto configurada, o card mostra as
+iniciais do nome. O recorte é centralizado e automático, mas não detecta rostos;
+uma foto com o rosto muito fora do centro pode precisar de ajuste no
+enquadramento.

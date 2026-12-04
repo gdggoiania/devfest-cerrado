@@ -1,6 +1,5 @@
-/* eslint-disable @next/next/no-img-element */
 import React, { useState, useEffect } from "react";
-import useWindowDimensions from "../../hooks/useWindowDimensions";
+import Image from "next/image";
 import configValues from "helpers/config";
 import { changeTimeZone, calcDateDistance } from "helpers/date";
 import styles from "./home-header.module.css";
@@ -13,11 +12,6 @@ const DATE_DISTANCE_LABELS: Record<string, string> = {
 };
 
 const HomeHeader: React.FC = ({}) => {
-  const { width, height, isMobile, isTablet, isDesktop } =
-    useWindowDimensions();
-
-  useEffect(() => {}, [width, height, isMobile, isTablet, isDesktop]);
-
   const [_dateDistance, _setDateDistance] = useState({
     distance: 0,
     days: 0,
@@ -48,15 +42,15 @@ const HomeHeader: React.FC = ({}) => {
   return (
     <header>
       <section className={styles.HeaderContainer}>
-        <picture>
-          <source media="(min-width: 1024px)" srcSet="/devfestCerradoHorizontal.png" />
-          <source
-            media="(max-width: 768px)"
-            srcSet="/headerDevfest2024msite.png"
-          />
-          {/* <source media="(max-width: 480px)" srcSet="/capa-email-4.png" /> */}
-          <img src="/devfestCerradoHorizontal.png" alt="" loading="lazy" />
-        </picture>
+        <Image
+          src="/devfestCerradoHorizontal.webp"
+          alt="DevFest Cerrado"
+          width={741}
+          height={127}
+          unoptimized
+          priority
+          fetchPriority="high"
+        />
 
         <div className={styles.RegisterContainer}>
           <a
@@ -67,14 +61,6 @@ const HomeHeader: React.FC = ({}) => {
           >
             <span>&lt; INSCREVA-SE &gt;</span>
           </a>
-          {/* <a
-            className={styles.c4pButton}
-            href="https://forms.gle/GRJLGNVVAX2cCocXA"
-            target="_blank"
-            rel="noreferrer"
-          >
-            <span>&lt; CALL 4 PAPERS &gt;</span>
-          </a> */}
         </div>
       </section>
 

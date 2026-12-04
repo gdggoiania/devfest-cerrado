@@ -9,11 +9,14 @@ interface BaseLayout {
   children: ReactNode;
 }
 
-//id="base-layout" className="main-content"
 const BaseLayout: React.FC<BaseLayout> = ({ children }) => {
   return (
     <>
       <Head>
+        <meta
+          name="description"
+          content="Participe do DevFest Cerrado: um encontro de tecnologia, comunidade e inovação com palestras, workshops e conexões em Goiânia."
+        />
         <meta
           name="viewport"
           content="width=device-width, initial-scale=1, shrink-to-fit=no"

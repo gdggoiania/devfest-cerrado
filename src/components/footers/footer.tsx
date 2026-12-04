@@ -1,118 +1,107 @@
 import React from "react";
-import { Nav, NavItem, NavLink } from "reactstrap";
+import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faInstagram, faLinkedin } from "@fortawesome/free-brands-svg-icons";
-import { faMapMarkerAlt, faPaperclip } from "@fortawesome/free-solid-svg-icons";
+import {
+  faCalendarDays,
+  faFileLines,
+  faLocationDot,
+} from "@fortawesome/free-solid-svg-icons";
 import configValues from "helpers/config";
 import styles from "./footer.module.css";
 
-interface FooterProps {}
-
-const Footer: React.FC<FooterProps> = ({}) => {
+const Footer: React.FC = () => {
   return (
-    <footer>
-      <Nav className={styles.footerContainer}>
-        <div className={styles.footerLinks}>
-          <NavItem>
-            <NavLink href="/" className={styles.footerNavlink}>
-              Home
-            </NavLink>
-          </NavItem>
-          <NavItem>
-            <NavLink href="/about" className={styles.footerNavlink}>
-              Sobre
-            </NavLink>
-          </NavItem>
-          {/* <NavItem>
-            <NavLink href="#certificate" className={styles.footerNavlink}>
-              Certificado
-            </NavLink>
-          </NavItem> */}
-          <NavItem>
-            <NavLink href="/speakers" className={styles.footerNavlink}>
-              Palestrantes
-            </NavLink>
-          </NavItem>
-          <NavItem>
-            <NavLink href="#schedule" className={styles.footerNavlink}>
-              Agenda
-            </NavLink>
-          </NavItem>
-          {/* <NavItem>
-            <NavLink href="/mentorias" className={styles.footerNavlink}>
-              Mentorias
-            </NavLink>
-          </NavItem> */}
-          {/* <NavItem>
-            <NavLink href="#album" className={styles.footerNavlink}>
-              Álbum
-            </NavLink>
-          </NavItem> */}
-          <NavItem>
-            <NavLink href="/sponsors" className={styles.footerNavlink}>
-              Patrocinadores
-            </NavLink>
-          </NavItem>
-          <NavItem>
-            <NavLink
-              className={`${styles.footerNavlink} ${styles.registerButton}`}
-              href="#tickets"
-            >
-              <span>Inscreva-se</span>
-            </NavLink>
-          </NavItem>
+    <footer className={styles.footerContainer}>
+      <nav className={styles.footerLinks} aria-label="Navegação do rodapé">
+        <Link href="/" className={styles.footerNavlink}>
+          Home
+        </Link>
+        <Link href="/about" className={styles.footerNavlink}>
+          Sobre
+        </Link>
+        <Link href="/speakers" className={styles.footerNavlink}>
+          Palestrantes
+        </Link>
+        <Link href="/#schedule" className={styles.footerNavlink}>
+          Agenda
+        </Link>
+        <Link href="/sponsors" className={styles.footerNavlink}>
+          Patrocinadores
+        </Link>
+        <Link
+          className={`${styles.footerNavlink} ${styles.registerButton}`}
+          href="/#tickets"
+        >
+          Inscreva-se
+        </Link>
+      </nav>
+      <div className={styles.footerEventInfo}>
+        <div className={styles.footerEventDetails}>
+          <div className={styles.footerEventItem}>
+            <FontAwesomeIcon
+              className={styles.footerEventIcon}
+              icon={faLocationDot}
+              aria-hidden="true"
+            />
+            <div className={styles.footerEventText}>
+              <span className={styles.footerEventLabel}>Local</span>
+              <span>{configValues.place}</span>
+            </div>
+          </div>
+          <div className={styles.footerEventItem}>
+            <FontAwesomeIcon
+              className={styles.footerEventIcon}
+              icon={faCalendarDays}
+              aria-hidden="true"
+            />
+            <div className={styles.footerEventText}>
+              <span className={styles.footerEventLabel}>Data</span>
+              <span>{configValues.formattedDate}</span>
+            </div>
+          </div>
         </div>
-        <div className={styles.footerSocial}>
-          <ruby>
-            {configValues.place}
-            <rp>(</rp>
-            <rt className={styles.rt}>{configValues.formattedDate}</rt>
-            <rp>)</rp>
-          </ruby>
-        </div>
-        <div className={styles.codigoConduta}>
-          <FontAwesomeIcon icon={faPaperclip} size="xl" />
-          <a
-            href="https://docs.google.com/document/d/1iDAl7wi3QvaqtjAuIOgjQgBm1wVirCzU7KorvkUNbic/edit?usp=sharing"
-            target="_blank"
-            rel="noreferrer"
-            className={styles.linkHover}
-          >
-            Código de conduta
-          </a>
-        </div>
-        <div className={styles.codigoConduta}>
-          <FontAwesomeIcon icon={faMapMarkerAlt} size="xl" color="#e1306c" />
-          <a
-            href="https://maps.app.goo.gl/rsnwhwQq3MNpTPUs5"
-            target="_blank"
-            rel="noreferrer"
-            className={styles.linkHover}
-          >
-            Localização Google Maps
-          </a>
-        </div>
-        <div className={styles.footerSocial}>
-          <NavItem>
-            <NavLink
-              href="https://www.instagram.com/gdg_goiania/"
-              target="_blank"
-              className={`${styles.footerNavlink} ${styles.instagram}`}
-            >
-              <FontAwesomeIcon icon={faInstagram} size="xl" />
-            </NavLink>
-          </NavItem>
-          <NavItem>
-            <NavLink
-              href="https://www.linkedin.com/company/gdggoiania/"
-              target="_blank"
-              className={`${styles.footerNavlink} ${styles.linkedin}`}
-            >
-              <FontAwesomeIcon icon={faLinkedin} size="xl" />
-            </NavLink>
-          </NavItem>
-        </div>
-      </Nav>
+        <a
+          href="https://maps.app.goo.gl/rsnwhwQq3MNpTPUs5"
+          target="_blank"
+          rel="noreferrer"
+          className={styles.footerMapAction}
+        >
+          <FontAwesomeIcon icon={faLocationDot} aria-hidden="true" />
+          <span>Ver localização no mapa</span>
+        </a>
+      </div>
+      <div className={styles.footerActions}>
+        <a
+          href="https://docs.google.com/document/d/1iDAl7wi3QvaqtjAuIOgjQgBm1wVirCzU7KorvkUNbic/edit?usp=sharing"
+          target="_blank"
+          rel="noreferrer"
+          className={styles.footerAction}
+        >
+          <FontAwesomeIcon icon={faFileLines} aria-hidden="true" />
+          <span>Código de conduta</span>
+        </a>
+      </div>
+      <nav className={styles.footerSocial} aria-label="Redes sociais">
+        <a
+          href="https://www.instagram.com/gdg_goiania/"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Instagram do GDG Goiânia"
+          className={`${styles.footerNavlink} ${styles.instagram}`}
+        >
+          <FontAwesomeIcon icon={faInstagram} size="xl" aria-hidden="true" />
+        </a>
+        <a
+          href="https://www.linkedin.com/company/gdggoiania/"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="LinkedIn do GDG Goiânia"
+          className={`${styles.footerNavlink} ${styles.linkedin}`}
+        >
+          <FontAwesomeIcon icon={faLinkedin} size="xl" aria-hidden="true" />
+        </a>
+      </nav>
     </footer>
   );
 };

@@ -56,14 +56,6 @@ const ticketBatches: Array<TicketBatch> = [
     value: 99,
     tShirt: false,
   }),
-  // new TicketBatch({
-  //   description: "Entrada + Kit",
-  //   firstSaleDate: new Date("2023-11-05"),
-  //   finalSaleDate: new Date("2023-11-23"),
-  //   title: "2º Lote",
-  //   link: "javascript:void(0);",
-  //   value: 85,
-  // }),
 ];
 
 export default ticketBatches;

@@ -1,23 +1,46 @@
 import React from "react";
-import { Col } from "reactstrap";
 import styles from "./schedule.module.css";
 
 interface ScheduleTimeProps {
   initialTime?: string;
   endTime?: string;
+  sessionCount: number;
+  expanded: boolean;
+  contentId: string;
+  onToggle: () => void;
 }
 
-const ScheduleTime: React.FC<ScheduleTimeProps> = (props) => {
+const ScheduleTime: React.FC<ScheduleTimeProps> = ({
+  initialTime,
+  endTime,
+  sessionCount,
+  expanded,
+  contentId,
+  onToggle,
+}) => {
   return (
-    <Col
-      xxl={1}
-      sm={12}
-      className={`${styles.time_row} d-xxl-grid justify-content-sm-start justify-content-xxl-end`}
-    >
-      <span>{props.initialTime}</span>
-      <span className={`${styles.timeSeparator} d-xxl-none d-sm-block`}>-</span>
-      <span className={styles.opacity50}>{props.endTime}</span>
-    </Col>
+    <>
+      <div className={styles.desktop_time}>
+        <span>{initialTime}</span>
+        {endTime && <span className={styles.desktop_time_end}>{endTime}</span>}
+      </div>
+      <button
+        aria-controls={contentId}
+        aria-expanded={expanded}
+        className={styles.mobile_time_toggle}
+        onClick={onToggle}
+        type="button"
+      >
+        <span className={styles.mobile_time_range}>
+          <span>{initialTime}</span>
+          {endTime && <span className={styles.mobile_time_end}>{endTime}</span>}
+        </span>
+        <span className={styles.mobile_time_summary}>
+          {sessionCount} {sessionCount === 1 ? "sessão" : "sessões"}
+        </span>
+        <span aria-hidden="true" className={styles.accordion_icon} />
+      </button>
+    </>
   );
 };
 

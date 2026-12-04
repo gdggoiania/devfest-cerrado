@@ -1,9 +1,9 @@
 const configValues = {
   name: "DevFest Cerrado 2026",
-  eventDate: "2026-11-28T08:00:00",
+  eventDate: "2026-12-11T08:00:00",
   eventLinkRegistrationUrl: "https://doity.com.br/devfest-cerrado-2026",
-  place: "Local: Equatore Eventos",
-  formattedDate: "Dia 28 de Novembro de 2026",
+  place: "Equatore Eventos",
+  formattedDate: "Dia 11 de Dezembro de 2026",
   email: "gdggoiania@gmail.com",
 };
 

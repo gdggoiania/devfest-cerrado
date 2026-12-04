@@ -33,14 +33,6 @@ const TicketCard: React.FC<TicketProps> = ({ ticket }) => {
   };
 
   return (
-    // <div className={styles.card}>
-    //   <div className={styles.content}>
-    //     <h4 className={styles.heading}>{ticket.title}</h4>
-    //     <p className={styles.para}>{ticket.description}</p>
-    //     <p className={styles.para}>R$ {ticket.value},00</p>
-    //     {mapPurchaseButton()}
-    //   </div>
-    // </div>
     <div className={styles.plan}>
       <div className={styles.inner}>
         <span className={styles.pricing}>

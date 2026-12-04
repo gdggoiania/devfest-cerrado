@@ -1,62 +1,78 @@
-import React from "react";
-import { Col, Container, Row } from "reactstrap";
-import ScheduleCard from "./schedule-card";
-import ScheduleTime from "./schedule-time";
+import React, { useState } from "react";
 import { Speaker } from "models/speaker";
 import { Schedule } from "models/schedule";
+import ScheduleCard from "./schedule-card";
+import ScheduleTime from "./schedule-time";
 import styles from "./schedule.module.css";
 
-interface SpeakersSectionProps {
-  speakers: Array<Speaker>;
-  schedule: Array<Schedule>;
+interface ScheduleSectionProps {
+  speakers: Speaker[];
+  schedule: Schedule[];
 }
 
-const ScheduleSection: React.FC<SpeakersSectionProps> = ({
+const ScheduleSection: React.FC<ScheduleSectionProps> = ({
   speakers,
   schedule,
 }) => {
+  const [expandedSlot, setExpandedSlot] = useState<number | null>(0);
+
+  if (schedule.length === 0) return null;
+
   return (
-    <>
-      {schedule.length > 0 && (
-        <Container id="schedule">
-          <div>
-            <h1 className={styles.Title}>Agenda</h1>
-          </div>
-          {schedule.map((schedule, index) => {
-            return (
-              <Row key={`schedule-${index}`} className={styles.row_content}>
-                <ScheduleTime
-                  initialTime={schedule.start}
-                  endTime={schedule.end}
-                />
-                <Col xxl={11} sm={12}>
-                  <Row className={styles.height100p}>
-                    {schedule.speeches?.map((speech, index) => {
-                      const speaker = speakers.find(
-                        (speakerObj) => speakerObj.id === speech.speaker_id
-                      );
-                      return (
-                        <ScheduleCard
-                          key={`speech-${schedule.start}-${schedule.end}-${index}`}
-                          lgValue={12 / schedule.speeches.length}
-                          allSpeakers={speakers}
-                          {...speaker}
-                          topic={speech.topic}
-                          presenters={speech.presenters}
-                          speakers={speech.speakers}
-                          room={speech.room}
-                          track={speech.track}
-                        />
-                      );
-                    })}
-                  </Row>
-                </Col>
-              </Row>
-            );
-          })}
-        </Container>
-      )}
-    </>
+    <section aria-labelledby="schedule-title" className={styles.schedule} id="schedule">
+      <header className={styles.section_header}>
+        <span className={styles.section_eyebrow}>Planeje seu dia</span>
+        <h2 className={styles.title} id="schedule-title">
+          Agenda
+        </h2>
+        <p className={styles.section_description}>
+          Ideias, pessoas e tecnologia em várias trilhas.
+        </p>
+      </header>
+
+      <div className={styles.schedule_list}>
+        {schedule.map((slot, slotIndex) => {
+          const speeches = slot.speeches ?? [];
+          const isExpanded = expandedSlot === slotIndex;
+          const contentId = `schedule-slot-${slotIndex}`;
+
+          return (
+            <section
+              aria-label={`Agenda das ${slot.start ?? ""} às ${slot.end ?? ""}`}
+              className={styles.schedule_slot}
+              data-expanded={isExpanded}
+              key={`${slot.start}-${slot.end}-${slotIndex}`}
+            >
+              <ScheduleTime
+                contentId={contentId}
+                endTime={slot.end}
+                expanded={isExpanded}
+                initialTime={slot.start}
+                onToggle={() =>
+                  setExpandedSlot(isExpanded ? null : slotIndex)
+                }
+                sessionCount={speeches.length}
+              />
+              <div
+                className={styles.slot_sessions}
+                data-session-count={speeches.length}
+                id={contentId}
+              >
+                {speeches.map((speech, speechIndex) => (
+                  <ScheduleCard
+                    allSpeakers={speakers}
+                    key={`${slot.start}-${speech.room}-${speechIndex}`}
+                    scheduleEnd={slot.end}
+                    scheduleStart={slot.start}
+                    speech={speech}
+                  />
+                ))}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    </section>
   );
 };
 

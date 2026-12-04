@@ -1,35 +1,30 @@
-/* eslint-disable @next/next/no-img-element */
 import React from "react";
-import { Container, Row } from "reactstrap";
+import Script from "next/script";
 import BaseLayout from "../../layouts/base-layout";
 import styles from "./certification.module.css";
 
 const CertificationSection = () => {
   return (
-    <Container id="certificate">
-      <Row>
+    <section id="certificate" className={styles.container}>
         <h1 className={styles.Title}>Certificado</h1>
-        <script
+        <Script
           src="https://doity.com.br/js/box_inscricao.js"
-          type="text/javascript"
-        ></script>{" "}
+          strategy="lazyOnload"
+        />
         <iframe
           scrolling="0"
           id="iframe-inscricao"
           style={{width: "100%", height: "500px", border: "none"}}
           src="https://doity.com.br/dfc25/certificados?box=1"
-        >
-          {" "}
-        </iframe>{" "}
-        <p style={{textAlign: "center", color: "#666672", fontSize: "14px", fontFamily: "'Open Sans',Helvetica, Arial, sans-serif", fontWeight: "bolder"}}>
-          {" "}
+          loading="lazy"
+        />
+        <p style={{textAlign: "center", color: "#666672", fontSize: "14px", fontWeight: "bolder"}}>
           Caso n&atilde;o encontre seu certificado{" "}
           <a target="_blank" href="https://doity.com.br/dfc25">
-            clique aqui{" "}
-          </a>{" "}
+            clique aqui
+          </a>
         </p>
-      </Row>
-    </Container>
+    </section>
   );
 };
 

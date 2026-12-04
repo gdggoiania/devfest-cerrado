@@ -3,11 +3,7 @@ import Image from "next/image";
 import { Sponsor } from "models/sponsor";
 import styles from "./sponsors.module.css";
 
-interface SponsorCardProps extends Sponsor {
-  isStaff?: boolean;
-}
-
-const SponsorCard: React.FC<SponsorCardProps> = (sponsor) => {
+const SponsorCard: React.FC<Sponsor> = (sponsor) => {
   return (
     <div className={styles.SponsorCard}>
       <a href={sponsor.url} target="_blank" rel="noreferrer">
@@ -20,7 +16,7 @@ const SponsorCard: React.FC<SponsorCardProps> = (sponsor) => {
             className={styles.SponsorCardBodyImage}
             alt={sponsor.name}
             loading="lazy"
-          ></Image>
+          />
         </div>
       </a>
     </div>

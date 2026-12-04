@@ -21,6 +21,9 @@
 }
 
 .album_container {
+  width: min(calc(100% - 2rem), var(--content-width));
+  margin: 0 auto;
+  padding: clamp(3rem, 7vw, 6rem) 0;
   text-align: center;
 }
 
@@ -29,6 +32,11 @@
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.album_col p {
+  max-width: 60rem;
 }
 
 .album_col_img {

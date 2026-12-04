@@ -1,8 +1,8 @@
 @import url("https://rsms.me/inter/inter.css");
-@import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@600;700&display=swap");
-
 :root {
-  --blue: #4285f4;
+  color-scheme: light;
+
+  --blue: #1a5fc9;
   --green: #34a853;
   --yellow: #f9ab00;
   --red: #ea4335;
@@ -27,6 +27,19 @@
 
   --bs-body-bg-gray: #f1f3f4;
   --bs-body-bg: #000000;
+
+  --page-bg: #f4f6f8;
+  --surface: #ffffff;
+  --surface-hover: #f8fafc;
+  --surface-accent: #edf4ff;
+  --surface-overlay: rgb(255 255 255 / 92%);
+  --nav-surface: rgb(255 255 255 / 94%);
+  --ink: #202124;
+  --muted: #667085;
+  --accent-ink: #2457a7;
+  --line: #e4e7ec;
+  --content-width: 1200px;
+  --surface-shadow: 0 12px 36px rgb(32 33 36 / 7%);
 }
 
 html,
@@ -34,7 +47,8 @@ body {
   padding: 0;
   margin: 0;
   font-family: "Inter var", sans-serif;
-  background: var(--white);
+  background: var(--page-bg);
+  color: var(--ink);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -49,6 +63,23 @@ a {
   text-decoration: none;
 }
 
+button {
+  font: inherit;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--ink);
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+p {
+  line-height: 1.7;
+}
+
 ul,
 li {
   padding: 0;
@@ -57,6 +88,11 @@ li {
 
 * {
   box-sizing: border-box;
+}
+
+:focus-visible {
+  outline: 3px solid rgb(66 133 244 / 65%);
+  outline-offset: 3px;
 }
 
 #__next {
@@ -83,21 +119,24 @@ li {
   opacity: 1;
 }
 
-/* This is only for the modal of reactstrap */
 body.modal-open {
   overflow: auto !important;
   padding-right: 0 !important;
-}
-/* This is only for the modal of reactstrap */
-
-@supports (font-variation-settings: normal) {
-  html {
-    font-family: "Inter", sans-serif;
-  }
 }
 
 @media only screen and (max-width: 1023px) {
   .hideSmall {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

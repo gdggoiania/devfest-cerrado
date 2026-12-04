@@ -861,4 +861,13 @@ const speakers = [
   },
 ];
 
-export default speakers;
+const speakerPhotoPath = (photo?: string) =>
+  photo?.replace(
+    /^\/speakers\/2026\/(.+)\.(?:png|jpe?g)$/i,
+    "/speakers/2026/$1.webp"
+  );
+
+export default speakers.map((speaker) => ({
+  ...speaker,
+  photo: speakerPhotoPath(speaker.photo),
+}));

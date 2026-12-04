@@ -1,264 +1,235 @@
-/* eslint-disable @next/next/no-img-element */
 import React from "react";
-import { Col, Row } from "reactstrap";
+import Image from "next/image";
+import { Schedule } from "models/schedule";
 import { Speaker } from "models/speaker";
 import styles from "./schedule.module.css";
 
-interface ScheduleCardProps extends Speaker {
-  lgValue: number;
-  allSpeakers: Array<Speaker>;
-  room?: string;
-  track?: string;
-  presenters?: string[];
-  speakers?: {
-    topic?: string;
-    speaker_id?: number | string;
-    start: string;
-    end: string;
-  }[];
+type ScheduleSpeech = Schedule["speeches"][number];
+
+interface ScheduleCardProps {
+  speech: ScheduleSpeech;
+  allSpeakers: Speaker[];
+  scheduleStart?: string;
+  scheduleEnd?: string;
 }
 
-const pathHtml = (name: string, path: string, pathStyle: string) => {
-  return (
-    <div className={`${styles.path_div} ${pathStyle}`}>
-      {/*<Image
-            unoptimized
-            className={styles.card_path_icon}
-            src={path}
-            height="15px"
-            width="15px"
-        />*/}
-      <span>{name}</span>
-    </div>
-  );
+const trackColors: Record<string, string> = {
+  "1": "#1a5fc9",
+  "2": "#34a853",
+  "3": "#8a5d00",
+  "4": "#b3261e",
+  "5": "#5f6368",
+  "6": "#006b85",
 };
 
-const renderPath = (path?: string, track?: string) => {
-  if (track) {
-    const colorByPath: Record<string, string> = {
-      "1": styles.path_1_color,
-      "2": styles.path_2_color,
-      "3": styles.path_3_color,
-      "4": styles.path_4_color,
-      "5": styles.path_5_color,
-      "6": styles.path_5_color,
-    };
-    return pathHtml(
-      `Trilha: ${track}`,
-      `/${path}.png`,
-      colorByPath[path ?? ""] ?? styles.path_default_color
+const trackBadgeTextColors: Record<string, string> = {
+  "1": "#ffffff",
+  "2": "#202124",
+  "3": "#ffffff",
+  "4": "#ffffff",
+  "5": "#ffffff",
+  "6": "#ffffff",
+};
+
+const legacyTrackNames: Record<string, string> = {
+  "1": "IA Generativa e Agentes",
+  "2": "Cloud, Dados e IA Aplicada",
+  "3": "Segurança e DevOps",
+  "4": "Engenharia de Software, Produto e Agtech",
+  "5": "UX/UI e Carreira",
+  "6": "Workshops",
+};
+
+const compactTrackNames: Record<string, string> = {
+  "ia generativa e agentes": "IA Generativa",
+  "cloud, dados e ia aplicada": "Cloud · Dados · IA",
+  "engenharia de software, produto e agtech": "Engenharia · Produto · Agtech",
+  "ux/ui e carreira": "UX/UI · Carreira",
+};
+
+const formatDuration = (start: string, end: string) =>
+  start && end ? `${start}–${end}` : "";
+
+const ScheduleCard: React.FC<ScheduleCardProps> = ({
+  speech,
+  allSpeakers,
+  scheduleStart = "",
+  scheduleEnd = "",
+}) => {
+  const speakerSlots =
+    speech.speakers ??
+    (speech.speaker_id !== undefined
+      ? [
+          {
+            speaker_id: speech.speaker_id,
+            start: scheduleStart,
+            end: scheduleEnd,
+          },
+        ]
+      : []);
+  const speakers = speakerSlots
+    .map((slot) => ({
+      slot,
+      profile: allSpeakers.find((speaker) => speaker.id === slot.speaker_id),
+    }))
+    .filter(
+      (
+        entry
+      ): entry is {
+        slot: (typeof speakerSlots)[number];
+        profile: Speaker;
+      } => Boolean(entry.profile)
     );
-  }
-
-  switch (path) {
-    case "1":
-      return pathHtml(
-        "Trilha: IA Generativa e Agentes",
-        `/${path}.png`,
-        styles.path_1_color
-      );
-    case "2":
-      return pathHtml(
-        "Trilha: Cloud, Dados e IA Aplicada",
-        `/${path}.png`,
-        styles.path_2_color
-      );
-    case "3":
-      return pathHtml(
-        "Trilha: Segurança e DevOps",
-        `/${path}.png`,
-        styles.path_3_color
-      );
-    case "4":
-      return pathHtml(
-        "Trilha: Engenharia de Software, Produto e Agtech",
-        `/${path}.png`,
-        styles.path_4_color
-      );
-    case "5":
-      return pathHtml(
-        "Trilha: UX/UI e Carreira",
-        `/${path}.png`,
-        styles.path_5_color
-      );
-    case "6":
-      return pathHtml(
-        "Workshops",
-        `/${path}.png`,
-        styles.path_5_color
-      );
-    default:
-      return pathHtml(
-        "",
-        `/${path}.png`,
-        styles.path_default_color
-      );
-  }
-};
-
-const ScheduleCard: React.FC<ScheduleCardProps> = (props) => {
-  const allSpeakers = props.allSpeakers;
-  const getPillColor = (tech: string) => {
-    switch (tech) {
-      case "Carreira":
-        return "primary";
-      case "Machine Learning":
-        return "secondary";
-      case "Web":
-        return "danger";
-      case "UI/UX":
-        return "info";
-      case "Infra/Devops":
-        return "warning";
-      default:
-        return "success";
-    }
-  };
-
-  const getBoderColor = (tech: string) => {
-    switch (tech) {
-      case "1":
-        return "var(--green)";
-      case "2":
-        return "var(--blue)";
-      case "3":
-        return "var(--yellow)";
-      case "4":
-        return "var(--red)";
-      case "5":
-        return "var(--gray)";
-      default:
-        return "var(--white)";
-    }
-  };
-  const renderPresenters = () =>
-    props.presenters?.length ? (
-      <p>Participantes (sem perfil no site): {props.presenters.join(", ")}</p>
-    ) : null;
+  const legacySessionTitle = speech.topic?.trim();
+  const isGenericLabel = ["dupla", "palestra", "workshop", "painel"].includes(
+    legacySessionTitle?.toLocaleLowerCase("pt-BR") ?? ""
+  );
+  const isSequentialPresentations =
+    speakers.length > 1 &&
+    new Set(
+      speakers.map(({ slot }) => formatDuration(slot.start, slot.end))
+    ).size > 1;
+  const title = isSequentialPresentations
+    ? "Palestras em sequência"
+    : speakers[0]?.profile.title?.trim() ||
+      (!isGenericLabel && legacySessionTitle && legacySessionTitle.length <= 180
+        ? legacySessionTitle
+        : speakers[0]?.profile.tech) ||
+      speakers[0]?.profile.name ||
+      "Atividade";
+  const fullTrackName = speech.track?.trim() || legacyTrackNames[speech.room];
+  const trackLabel = fullTrackName
+    ? compactTrackNames[fullTrackName.toLocaleLowerCase("pt-BR")] ??
+      fullTrackName
+    : "";
+  const trackColor = trackColors[speech.room] ?? "#1a5fc9";
+  const scheduleTime = formatDuration(scheduleStart, scheduleEnd);
+  const speakerTime = formatDuration(
+    speakers[0]?.slot.start ?? "",
+    speakers[0]?.slot.end ?? ""
+  );
+  const sessionTime =
+    !isSequentialPresentations && speakerTime !== scheduleTime
+      ? speakerTime
+      : "";
+  const isGeneralSession =
+    speakers.length === 0 &&
+    (!speech.presenters || speech.presenters.length === 0);
 
   return (
-    <>
-      {props.speakers && (
-        <Col xxl={props.lgValue} sm={12} className={styles.card_text}>
-          <Row className={styles.card_content}>
-            <div className={styles.path_wrapper}>
-              {props.room && renderPath(props.room, props.track)}
-            </div>
+    <article
+      className={`${styles.session_card} ${
+        isGeneralSession ? styles.general_session_card : ""
+      }`}
+      style={{ borderTopColor: trackColor }}
+    >
+      <div className={styles.session_meta}>
+        {trackLabel && (
+          <span
+            className={styles.track_badge}
+            style={{
+              backgroundColor: trackColor,
+              color: trackBadgeTextColors[speech.room] ?? "#ffffff",
+            }}
+            aria-label={`Trilha: ${fullTrackName}`}
+            title={fullTrackName}
+          >
+            {trackLabel}
+          </span>
+        )}
+        {sessionTime && (
+          <span className={styles.session_duration}>{sessionTime}</span>
+        )}
+      </div>
 
-            {props.speakers.map((spk, index) => {
-              const speak = allSpeakers.find(
-                (obj) => obj.id === spk.speaker_id
-              );
-              if (!speak) {
-                return (
-                  <div key={`${spk.speaker_id}-${index}`}>
-                    <span>{props.topic}</span>
-                  </div>
-                );
-              }
-              return (
-                <div key={index}>
-                  <Row className={styles.card_title}>
-                    <div>
-                      {speak ? (
-                        <span className={styles.margin_right_15}>
-                          {speak.title}
-                        </span>
-                      ) : (
-                        <span className={styles.margin_right_15}></span>
-                      )}
-                    </div>
-                  </Row>
-                  <Row className={styles.card_time}>
-                    <div className={styles.duration}>
-                      <span>{spk.start}</span>
-                      <span className={`${styles.timeSeparator}`}>-</span>
-                      <span className={styles.opacity60}>{spk.end}</span>
-                    </div>
-                  </Row>
+      <h3 className={styles.session_title}>{title}</h3>
 
-                  {speak ? (
-                    <p style={{ marginTop: "5px", fontSize: "16px" }}>
-                      {speak.topic}
-                    </p>
-                  ) : (
-                    <></>
-                  )}
-                  {speak && speak.photo && (
-                    <Row className={styles.display_inline_block}>
-                      <div className={styles.div_wrapper}>
-                        <img
-                          className={styles.card_image}
-                          src={`${speak.photo}`}
-                          alt={`Foto ${speak.name}`}
-                          height="40px"
-                          width="40px"
-                        />
-                        <div className={styles.card_speaker_info_content}>
-                          <p>{speak.name}</p>
-
-                          {speak.community && (
-                            <p className={styles.gde}>{speak.community}</p>
-                          )}
-                          <p
-                            className={styles.card_speaker_tech}
-                          >{`${speak.tech}`}</p>
-                        </div>
-                      </div>
-                    </Row>
-                  )}
-                  {props.speakers && props.speakers.length > 1 && index == 0 ? (
-                    <hr style={{ width: "100%", margin: "10px 0px" }}></hr>
-                  ) : (
-                    <></>
-                  )}
-                </div>
-              );
-            })}
-            {renderPresenters()}
-          </Row>
-        </Col>
-      )}
-      {!props.speakers && (
-        <Col xxl={props.lgValue} sm={12} className={styles.card_text}>
-          <Row className={styles.card_content}>
-            <div className={styles.path_wrapper}>
-              {(props.path || props.room) &&
-                renderPath(props.path ?? props.room, props.track)}
-            </div>
-            <Row className={styles.card_title}>
-              <div>
-                <span className={styles.margin_right_15}>{props.topic}</span>
-              </div>
-            </Row>
-            {renderPresenters()}
-            {props.photo && (
-              <Row className={styles.display_inline_block}>
-                <div className={styles.div_wrapper}>
-                  <img
-                    className={styles.card_image}
-                    src={`/speakers/${props.photo}`}
-                    alt={`Foto ${props.name}`}
-                    height="40px"
-                    width="40px"
+      {speakers.length > 0 && (
+        <ul className={styles.speaker_list}>
+          {speakers.map(({ slot, profile }, index) => {
+            const person = (
+              <>
+                {profile.photo ? (
+                  <Image
+                    className={styles.speaker_avatar}
+                    src={profile.photo}
+                    alt=""
+                    width={38}
+                    height={38}
+                    loading="lazy"
+                    decoding="async"
+                    unoptimized
                   />
-                  <div className={styles.card_speaker_info_content}>
-                    <h5>{props.name}</h5>
+                ) : (
+                  <span className={styles.speaker_avatar_placeholder}>
+                    {profile.name?.trim().charAt(0) || "?"}
+                  </span>
+                )}
+                <span className={styles.speaker_details}>
+                  <span className={styles.speaker_name}>{profile.name}</span>
+                  {profile.companyTitle && (
+                    <span className={styles.speaker_role}>
+                      {profile.companyTitle}
+                    </span>
+                  )}
+                  {!isSequentialPresentations && profile.tech && (
+                    <span className={styles.speaker_topic}>
+                      {profile.tech}
+                    </span>
+                  )}
+                </span>
+              </>
+            );
+            const time = formatDuration(slot.start, slot.end);
 
-                    {props.community && (
-                      <p className={styles.gde}>{props.community}</p>
+            if (isSequentialPresentations) {
+              return (
+                <li
+                  className={styles.speaker_presentation}
+                  key={`${profile.id ?? profile.name}-${slot.start}-${index}`}
+                >
+                  <div className={styles.presentation_heading}>
+                    <h4 className={styles.presentation_title}>
+                      {profile.title || profile.name}
+                    </h4>
+                    {time && (
+                      <span className={styles.speaker_time}>{time}</span>
                     )}
-                    <p
-                      className={styles.font_size_14}
-                    >{`${props.companyTitle}`}</p>
                   </div>
-                </div>
-              </Row>
-            )}
-          </Row>
-        </Col>
+                  {profile.tech && (
+                    <p className={styles.presentation_topic}>{profile.tech}</p>
+                  )}
+                  <div className={styles.speaker}>{person}</div>
+                </li>
+              );
+            }
+
+            return (
+              <li
+                className={styles.speaker}
+                key={`${profile.id ?? profile.name}-${slot.start}-${index}`}
+              >
+                {person}
+                {time && time !== scheduleTime && time !== sessionTime ? (
+                  <span className={styles.speaker_time}>{time}</span>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
       )}
-    </>
+
+      {speech.presenters && speech.presenters.length > 0 && (
+        <div className={styles.presenter_list}>
+          <span className={styles.presenter_label}>Participação</span>
+          <span>{speech.presenters.join(", ")}</span>
+        </div>
+      )}
+
+      {isGeneralSession && (
+        <span className={styles.general_session}>Atividade do evento</span>
+      )}
+    </article>
   );
 };
 
