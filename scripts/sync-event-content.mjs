@@ -443,9 +443,9 @@ const readMediaManifest = async (filePath) => {
 const isDriveFileUnavailable = (error) =>
   [403, 404].includes(error?.response?.status);
 
-const useDefaultSpeakerPhoto = (speaker) => {
+const useDefaultSpeakerPhoto = (speaker, reason) => {
   console.warn(
-    `Aviso: a foto de "${speaker.name}" não está acessível pela conta de serviço. Usando a imagem padrão.`
+    `Aviso: ${reason} para "${speaker.name}". Usando a imagem padrão.`
   );
   speaker.photo = DEFAULT_SPEAKER_PHOTO;
 };
@@ -465,9 +465,11 @@ const downloadSpeakerPhotos = async (client, speakers, edition) => {
     try {
       fileId = driveFileId(speaker.photoSource);
     } catch {
-      throw new Error(
-        `Palestrantes: link da foto de "${speaker.name}" não é um link válido do Google Drive.`
+      useDefaultSpeakerPhoto(
+        speaker,
+        "o link da foto não é um arquivo do Google Drive reconhecido"
       );
+      continue;
     }
 
     let metadata;
@@ -479,7 +481,10 @@ const downloadSpeakerPhotos = async (client, speakers, edition) => {
       metadata = response.data;
     } catch (error) {
       if (isDriveFileUnavailable(error)) {
-        useDefaultSpeakerPhoto(speaker);
+        useDefaultSpeakerPhoto(
+          speaker,
+          "a foto não está acessível pela conta de serviço"
+        );
         continue;
       }
       throw new Error(
@@ -519,7 +524,10 @@ const downloadSpeakerPhotos = async (client, speakers, edition) => {
         media = Buffer.from(response.data);
       } catch (error) {
         if (isDriveFileUnavailable(error)) {
-          useDefaultSpeakerPhoto(speaker);
+          useDefaultSpeakerPhoto(
+            speaker,
+            "a foto não está acessível pela conta de serviço"
+          );
           continue;
         }
         throw new Error(

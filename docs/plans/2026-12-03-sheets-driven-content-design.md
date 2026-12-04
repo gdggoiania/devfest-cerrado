@@ -90,10 +90,11 @@ Para publicar perfis seletivamente, a equipe adiciona `Publicado?` na aba
 `Não` permanecem fora da saída.
 
 Campos opcionais ausentes não interrompem o sync. Um palestrante marcado
-`Sim` sem foto ou com foto sem acesso pelo workflow usa a imagem padrão do site;
-o sync registra um aviso. Erros inesperados da API continuam interrompendo o
-sync. Se a programação listar alguém que não esteja publicado, a sincronização
-falha para evitar uma agenda inconsistente.
+`Sim` sem foto, com link de outro serviço (como Dropbox) ou com foto sem acesso
+pelo workflow usa a imagem padrão do site; o sync registra um aviso. Erros
+inesperados da API continuam interrompendo o sync. Se a programação listar
+alguém que não esteja publicado, a sincronização falha para evitar uma agenda
+inconsistente.
 Para pessoas sem perfil na aba `Palestrantes`, a equipe pode adicionar uma linha
 `Pessoas sem perfil: Nome 1; Nome 2` na célula da sessão; esses nomes aparecem
 como texto simples, sem associação a perfil. Nomes não reconhecidos sem esse
