@@ -1,5 +1,5 @@
 export interface Speaker {
-  id?: number;
+  id?: number | string;
   name?: string;
   tech?: string;
   topic?: string;
@@ -11,6 +11,11 @@ export interface Speaker {
   community?: string;
   company?: string;
   companyTitle?: string;
+  activityType?: string;
+  level?: string;
+  mentorExperience?: string;
+  partnerCommunity?: string;
+  isMentor?: boolean;
   gde?: boolean;
   showOnSite?: boolean;
   social_media?: {

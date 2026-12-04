@@ -2,7 +2,6 @@ import React from "react";
 import { Row, Container } from "reactstrap";
 import _sponsors from "../hooks/useSponsors";
 import BaseLayout from "../layouts/base-layout";
-import { getSponsors } from "front-features/sponsors";
 import { SponsorLevel } from "models/sponsor-level";
 import SponsorCard from "components/sponsors-section/sponsor-card";
 import styles from "../components/sponsors-section/sponsors.module.css";
@@ -12,7 +11,9 @@ interface SponsorsPageProps {
 }
 
 const SponsorsPage = ({}: SponsorsPageProps) => {
-  const sponsors: Array<SponsorLevel> = Object.values(_sponsors) as Array<SponsorLevel>;
+  const sponsors = (Object.values(_sponsors) as Partial<SponsorLevel>[]).filter(
+    (sponsor): sponsor is SponsorLevel => Array.isArray(sponsor.items)
+  );
 
   const constructSponsorCol = (_sponsor: SponsorLevel) => {
     const sponsorCards = _sponsor.items.map((item, index) => (
@@ -61,19 +62,6 @@ const SponsorsPage = ({}: SponsorsPageProps) => {
     </Container>
   );
 };
-
-export async function getServerSideProps() {
-  try {
-    return {
-      props: {
-        sponsors: await getSponsors(),
-      },
-    };
-  } catch (error) {
-    console.error(error);
-    return { props: { sponsors: [] } };
-  }
-}
 
 SponsorsPage.layout = BaseLayout;
 

@@ -7,21 +7,20 @@ import { Speaker } from "models/speaker";
 import ScheduleSection from "components/schedule-section/schedule-section";
 import { Schedule } from "models/schedule";
 import SponsorsSection from "components/sponsors-section/sponsors-section";
-import { SponsorLevel } from "models/sponsor-level";
 import TicketsSection from "components/tickets-section/tickets-section";
 import LocationSection from "components/location-section/location-section";
 import CertificationSection from "components/certification-section/certification-section";
 import AlbumSection from "components/album-section/album-section";
 import styles from "../styles/about.module.css";
+import { getEventContentForBuild } from "helpers/event-content";
 
 // https://alvarotrigo.com/blog/css-animations-scroll/
 interface HomePageProps {
-  speakers: Array<Speaker>;
-  sponsors: { [key: string]: SponsorLevel };
-  schedule: Array<Schedule>;
+  speakers: Speaker[];
+  schedule: Schedule[];
 }
 
-const Home = ({ speakers, sponsors, schedule }: HomePageProps) => {
+const Home = ({ speakers, schedule }: HomePageProps) => {
   const sectionStyle = {
     paddingTop: "60px",
     background: "#f0f0f0",
@@ -77,26 +76,21 @@ const Home = ({ speakers, sponsors, schedule }: HomePageProps) => {
           <LocationSection />
         </section>
         <section style={sectionStyle}>
-          <SponsorsSection sponsors={sponsors} />
+          <SponsorsSection />
         </section>
       </div>
     </>
   );
 };
 
-export async function getServerSideProps() {
-  try {
-    return {
-      props: {
-        speakers: "", // await getSpeakers(),
-        sponsors: "", // await getSponsors(),
-        schedule: "", // await getSchedule()
-      },
-    };
-  } catch (error) {
-    console.error(error);
-    return { props: { speakers: [], sponsors: [] } };
-  }
+export async function getStaticProps() {
+  const content = await getEventContentForBuild();
+  return {
+    props: {
+      speakers: content.speakers,
+      schedule: content.schedule,
+    },
+  };
 }
 
 Home.layout = BaseLayout;

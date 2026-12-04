@@ -1,10 +1,9 @@
 import React from "react";
 import { Col, Row, Container } from "reactstrap";
-import _speakers from "../hooks/useSpeakers";
 import BaseLayout from "../layouts/base-layout";
 import SpeakerCard from "components/speakers-section/speaker-card";
 import { Speaker } from "models/speaker";
-import { getSpeakers } from "front-features/speakers";
+import { getEventContentForBuild } from "helpers/event-content";
 import styles from "../components/speakers-section/speakers.module.css";
 
 interface SpeakersPageProps {
@@ -12,8 +11,7 @@ interface SpeakersPageProps {
 }
 
 // const SpeakersPage = ({ speakers }: SpeakersPageProps) => {
-const SpeakersPage = ({}: SpeakersPageProps) => {
-  const speakers: Array<Speaker> = _speakers;
+const SpeakersPage = ({ speakers }: SpeakersPageProps) => {
   const constructSpeakerCol = (_speaker: Speaker) => {
     return (
       _speaker.showOnSite && (
@@ -64,17 +62,13 @@ const SpeakersPage = ({}: SpeakersPageProps) => {
   );
 };
 
-export async function getServerSideProps() {
-  try {
-    return {
-      props: {
-        speakers: await getSpeakers(),
-      },
-    };
-  } catch (error) {
-    console.error(error);
-    return { props: { speakers: [] } };
-  }
+export async function getStaticProps() {
+  const content = await getEventContentForBuild();
+  return {
+    props: {
+      speakers: content.speakers,
+    },
+  };
 }
 
 SpeakersPage.layout = BaseLayout;

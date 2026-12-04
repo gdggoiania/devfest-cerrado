@@ -2,17 +2,16 @@
 import React from "react";
 import { Col, Row } from "reactstrap";
 import { Speaker } from "models/speaker";
-import _speakers from "../../hooks/useSpeakers";
 import styles from "./schedule.module.css";
-
-const speakers: Array<Speaker> = _speakers;
 
 interface ScheduleCardProps extends Speaker {
   lgValue: number;
+  allSpeakers: Array<Speaker>;
   room?: string;
+  track?: string;
   speakers?: {
     topic?: string;
-    speaker_id?: number;
+    speaker_id?: number | string;
     start: string;
     end: string;
   }[];
@@ -33,7 +32,23 @@ const pathHtml = (name: string, path: string, pathStyle: string) => {
   );
 };
 
-const renderPath = (path?: string) => {
+const renderPath = (path?: string, track?: string) => {
+  if (track) {
+    const colorByPath: Record<string, string> = {
+      "1": styles.path_1_color,
+      "2": styles.path_2_color,
+      "3": styles.path_3_color,
+      "4": styles.path_4_color,
+      "5": styles.path_5_color,
+      "6": styles.path_5_color,
+    };
+    return pathHtml(
+      `Trilha: ${track}`,
+      `/${path}.png`,
+      colorByPath[path ?? ""] ?? styles.path_default_color
+    );
+  }
+
   switch (path) {
     case "1":
       return pathHtml(
@@ -81,6 +96,7 @@ const renderPath = (path?: string) => {
 };
 
 const ScheduleCard: React.FC<ScheduleCardProps> = (props) => {
+  const allSpeakers = props.allSpeakers;
   const getPillColor = (tech: string) => {
     switch (tech) {
       case "Carreira":
@@ -121,11 +137,20 @@ const ScheduleCard: React.FC<ScheduleCardProps> = (props) => {
         <Col xxl={props.lgValue} sm={12} className={styles.card_text}>
           <Row className={styles.card_content}>
             <div className={styles.path_wrapper}>
-              {props.room && renderPath(props.room)}
+              {props.room && renderPath(props.room, props.track)}
             </div>
 
             {props.speakers.map((spk, index) => {
-              const speak = speakers.find((obj) => obj.id === spk.speaker_id);
+              const speak = allSpeakers.find(
+                (obj) => obj.id === spk.speaker_id
+              );
+              if (!speak) {
+                return (
+                  <div key={`${spk.speaker_id}-${index}`}>
+                    <span>{props.topic}</span>
+                  </div>
+                );
+              }
               return (
                 <div key={index}>
                   <Row className={styles.card_title}>
@@ -192,7 +217,8 @@ const ScheduleCard: React.FC<ScheduleCardProps> = (props) => {
         <Col xxl={props.lgValue} sm={12} className={styles.card_text}>
           <Row className={styles.card_content}>
             <div className={styles.path_wrapper}>
-              {props.path && renderPath(props.path)}
+              {(props.path || props.room) &&
+                renderPath(props.path ?? props.room, props.track)}
             </div>
             <Row className={styles.card_title}>
               <div>

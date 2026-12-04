@@ -4,8 +4,6 @@ import ScheduleCard from "./schedule-card";
 import ScheduleTime from "./schedule-time";
 import { Speaker } from "models/speaker";
 import { Schedule } from "models/schedule";
-import _speakers from "../../hooks/useSpeakers";
-import _schedule from "../../hooks/useSchedule";
 import styles from "./schedule.module.css";
 
 interface SpeakersSectionProps {
@@ -13,10 +11,10 @@ interface SpeakersSectionProps {
   schedule: Array<Schedule>;
 }
 
-const ScheduleSection: React.FC<SpeakersSectionProps> = ({}) => {
-  const speakers: Array<Speaker> = _speakers;
-  const schedule: Array<Schedule> = _schedule;
-
+const ScheduleSection: React.FC<SpeakersSectionProps> = ({
+  speakers,
+  schedule,
+}) => {
   return (
     <>
       {speakers.length && (
@@ -37,26 +35,18 @@ const ScheduleSection: React.FC<SpeakersSectionProps> = ({}) => {
                       const speaker = speakers.find(
                         (speakerObj) => speakerObj.id === speech.speaker_id
                       );
-                      if (speech?.topic) {
-                        return (
-                          <ScheduleCard
-                            key={`speech-${schedule.start}-${schedule.end}-${index}`}
-                            lgValue={13 / schedule.speeches.length}
-                            {...speaker}
-                            topic={speech.topic}
-                            speakers={speech.speakers}
-                            room={speech.room}
-                          />
-                        );
-                      } else {
-                        return (
-                          <ScheduleCard
-                            key={`speech-${schedule.start}-${schedule.end}-${index}`}
-                            lgValue={12 / schedule.speeches.length}
-                            {...speaker}
-                          />
-                        );
-                      }
+                      return (
+                        <ScheduleCard
+                          key={`speech-${schedule.start}-${schedule.end}-${index}`}
+                          lgValue={12 / schedule.speeches.length}
+                          allSpeakers={speakers}
+                          {...speaker}
+                          topic={speech.topic}
+                          speakers={speech.speakers}
+                          room={speech.room}
+                          track={speech.track}
+                        />
+                      );
                     })}
                   </Row>
                 </Col>

@@ -11,6 +11,9 @@
 # next.js
 /.next/
 /out/
+/public/data/
+/public/event-media/
+.cache/
 
 # production
 /build

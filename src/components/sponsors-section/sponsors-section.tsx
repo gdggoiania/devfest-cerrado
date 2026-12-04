@@ -29,9 +29,11 @@ interface SponsorsSectionProps {
   sponsors: { [key: string]: SponsorLevel };
 }
 
-const SponsorsSection: React.FC<SponsorsSectionProps> = () => {
+const SponsorsSection: React.FC<Partial<SponsorsSectionProps>> = ({
+  sponsors: sponsorData,
+}) => {
   const supports: StringMap = _supports;
-  const sponsors: StringMap = _sponsors;
+  const sponsors: StringMap = sponsorData ?? _sponsors;
 
   const mapSponsorCard = (sponsor: Sponsor, isStaff: boolean) => {
     if (sponsor.logo)

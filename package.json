@@ -6,15 +6,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "export": "next export",
-    "copy_root": "cp out/index.html functions/",
+    "export": "next build",
     "deploy": "firebase deploy --only hosting",
-    "deploy:functions": "firebase deploy --only functions",
-    "build_export": "npm run build && npm run export && npm run copy_root",
+    "build_export": "npm run build",
     "deploy_staging": "npm run build_export && firebase use default && npm run deploy",
-    "deploy_staging:functions": "firebase use default && npm run deploy:functions",
     "deploy_prod": "npm run build_export && firebase use production && npm run deploy",
-    "lint": "next lint"
+    "lint": "next lint",
+    "sync:content": "node scripts/sync-event-content.mjs"
   },
   "dependencies": {
     "@firebase/database-types": "1.0.7",
@@ -24,7 +22,6 @@
     "@fortawesome/react-fontawesome": "0.2.2",
     "@vercel/analytics": "1.4.0",
     "@vercel/speed-insights": "^1.2.0",
-    "firebase-admin": "14.5.1",
     "next": "15.5.29",
     "react": "18.3.1",
     "react-dom": "18.3.1",
@@ -36,7 +33,11 @@
     "@types/react-dom": "18.3.1",
     "eslint": "^9.37.0",
     "eslint-config-next": "15.0.3",
+    "google-auth-library": "9.15.1",
     "typescript": "5.8.2"
+  },
+  "overrides": {
+    "postcss": "8.5.23"
   },
   "engines": {
     "npm": ">= 8"

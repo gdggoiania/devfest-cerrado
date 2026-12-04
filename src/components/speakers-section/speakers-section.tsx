@@ -1,7 +1,6 @@
 /* eslint-disable @next/next/no-html-link-for-pages */
 import React, { useState } from "react";
 import { Container, Carousel, CarouselItem, CarouselControl } from "reactstrap";
-import _speakers from "../../hooks/useSpeakers";
 import { Speaker } from "models/speaker";
 import SpeakerCard from "./speaker-card";
 import styles from "./speakers.module.css";
@@ -10,9 +9,7 @@ interface SpeakersSectionProps {
   speakers: Array<Speaker>;
 }
 
-// const SpeakersSection: React.FC<SpeakersSectionProps> = ({speakers}) => {
-const SpeakersSection: React.FC<SpeakersSectionProps> = ({}) => {
-  const speakers: Array<Speaker> = _speakers;
+const SpeakersSection: React.FC<SpeakersSectionProps> = ({ speakers }) => {
   const [activeIndex, setActiveIndex] = useState(0);
 
   const speakersChunk = (array: Array<Speaker>, size: number) => {
@@ -42,9 +39,9 @@ const SpeakersSection: React.FC<SpeakersSectionProps> = ({}) => {
         <CarouselItem key={`${index}-carousel-item`}>
           <div className={styles.carousel_inner}>
             {speakersList.map((speaker: Speaker) => {
-              const _itemId: number | undefined = speaker.id;
+              const _itemId = speaker.id;
               return (
-                speaker.showOnSite && (
+                speaker.showOnSite !== false && (
                   <div
                     key={`${_itemId}-carousel-div`}
                     className={styles.card_container}

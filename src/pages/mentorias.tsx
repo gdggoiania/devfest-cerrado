@@ -1,21 +1,16 @@
 import React from "react";
 import { Col, Row, Container } from "reactstrap";
-import _speakers from "../hooks/useSpeakers";
 import BaseLayout from "../layouts/base-layout";
 import SpeakerCard from "components/speakers-section/speaker-card";
 import { Speaker } from "models/speaker";
-import { getSpeakers } from "front-features/speakers";
+import { getEventContentForBuild } from "helpers/event-content";
 import styles from "../components/speakers-section/speakers.module.css";
 
 interface MentoriasPageProps {
   speakers: Array<Speaker>;
 }
 
-const MentoriasPage = ({}: MentoriasPageProps) => {
-  const mentoriaIds = [23, 34, 35, 36, 37];
-  const speakers: Array<Speaker> = _speakers.filter(
-    (speaker) => speaker.id !== undefined && mentoriaIds.includes(speaker.id)
-  );
+const MentoriasPage = ({ speakers }: MentoriasPageProps) => {
 
   const constructSpeakerCol = (_speaker: Speaker) => {
     return (
@@ -71,23 +66,17 @@ const MentoriasPage = ({}: MentoriasPageProps) => {
   );
 };
 
-export async function getServerSideProps() {
-  try {
-    const allSpeakers = await getSpeakers();
-    const mentoriaIds = [23, 34, 35, 36];
-    const filteredSpeakers = allSpeakers.filter(speaker => 
-      speaker.id !== undefined && mentoriaIds.includes(speaker.id)
-    );
-    
-    return {
-      props: {
-        speakers: filteredSpeakers,
-      },
-    };
-  } catch (error) {
-    console.error(error);
-    return { props: { speakers: [] } };
-  }
+export async function getStaticProps() {
+  const content = await getEventContentForBuild();
+  const mentorIds = new Set([23, 34, 35, 36, 37]);
+  const speakers = content.speakers.filter(
+    (speaker) =>
+      speaker.isMentor === true ||
+      (speaker.isMentor === undefined &&
+        typeof speaker.id === "number" &&
+        mentorIds.has(speaker.id))
+  );
+  return { props: { speakers } };
 }
 
 MentoriasPage.layout = BaseLayout;
