@@ -5,9 +5,8 @@
 Reduzir o trabalho manual de atualizar o site a cada edição e preparar uma
 fonte de conteúdo reutilizável pelo site estático atual e por um futuro app.
 Google Sheets será a interface de edição da equipe; GitHub Actions fará a
-leitura, validação, geração dos arquivos públicos e publicação no Firebase
-Hosting que já atende o site. Não será introduzida uma API dinâmica nem será
-necessário trocar o destino atual de deploy.
+leitura, validação, geração dos arquivos públicos e publicação no projeto
+Vercel do site. Não será introduzida uma API dinâmica.
 
 ## Fontes e organização dos dados
 
@@ -60,8 +59,8 @@ executável manualmente:
 5. Gera `/data/2027.json` com speakers e schedule da edição e um índice
    `/data/current.json` para indicar a edição ativa.
 6. Se os arquivos gerados mudaram e todas as validações passaram, constrói e
-   publica o site estático no Firebase Hosting já configurado. Se não mudou
-   nada, não publica.
+   publica o artefato estático na Vercel usando o CLI. Se não mudou nada em
+   uma execução agendada, não publica.
 
 O site e o futuro app consomem os mesmos JSONs públicos hospedados junto ao
 site. Não recebem credenciais nem acessam diretamente Sheets/Drive. A
@@ -70,11 +69,12 @@ planilhas e arquivos de origem sejam privados.
 
 ## Falhas, segurança e operação
 
-Uma falha de leitura, imagem inacessível ou validação interrompe a execução
-antes do deploy; a versão atual do site permanece publicada. O log deve
+Uma falha de leitura, validação ou erro inesperado da API interrompe a execução
+antes do deploy; links de foto indisponíveis usam a imagem padrão com aviso. A
+versão atual do site permanece publicada em caso de falha. O log deve
 identificar aba e linha/campo com problema, sem expor tokens ou dados privados.
-O workflow também deve impedir execuções concorrentes para evitar deploys
-fora de ordem. A equipe corrige a planilha e pode disparar uma validação manual.
+O workflow também impede execuções concorrentes para evitar deploys fora de
+ordem. A equipe corrige a planilha e pode disparar uma validação manual.
 
 A conta de serviço terá acesso apenas às planilhas e arquivos necessários.
 Para imagens individuais, o fluxo de atualização deve garantir que a conta
@@ -100,18 +100,21 @@ Para pessoas sem perfil na aba `Palestrantes`, a equipe pode adicionar uma linha
 como texto simples, sem associação a perfil. Nomes não reconhecidos sem esse
 marcador continuam sendo erro de validação.
 
-O workflow usa a variável de repositório `EVENT_SPREADSHEET_ID` (com o ID da
-planilha atual como padrão) e o segredo `GOOGLE_SERVICE_ACCOUNT_JSON`. A conta
-de serviço precisa de acesso somente de leitura à planilha e a cada foto do
-Drive usada por um perfil publicado. O deploy continua usando o segredo
-Firebase já configurado para `iwdcerrado-2023`. Execuções agendadas não fazem
-build/deploy se o JSON ou as imagens não mudaram. Os arquivos de imagem são
-armazenados em cache por checksum; o workflow consulta os metadados do Drive
-em cada execução e baixa apenas fotos novas ou alteradas. Fotos de perfis
-despublicados são removidas do diretório de saída. Pushes na branch de teste
-`feat/sheets-content-pipeline` e execuções manuais publicam no canal
-`branch-preview`; pushes na branch `y` e execuções agendadas publicam no canal
-live.
+O workflow usa a variável `EVENT_SPREADSHEET_ID` (com o ID atual como padrão)
+e o segredo `GOOGLE_SERVICE_ACCOUNT_JSON`. A conta de serviço precisa de acesso
+somente de leitura à planilha e às fotos do Drive. O deploy via Vercel CLI
+requer os segredos `VERCEL_TOKEN`, `VERCEL_ORG_ID` e `VERCEL_PROJECT_ID`.
+Execuções agendadas não fazem build/deploy se o JSON ou as imagens não mudaram.
+Os arquivos de imagem são armazenados em cache por checksum; o workflow
+consulta os metadados do Drive em cada execução e baixa apenas fotos novas ou
+alteradas. Fotos de perfis despublicados são removidas do diretório de saída.
+Pushes na branch de teste `feat/sheets-content-pipeline` e execuções manuais
+publicam previews; pushes na branch `y` e execuções agendadas publicam em
+produção.
+
+Como o workflow faz o deploy via CLI, os deploys automáticos por integração Git
+da Vercel devem ser desativados para evitar publicações duplicadas sem o
+conteúdo sincronizado.
 
 O primeiro estágio automatiza apenas speakers e schedule, as duas abas
 confirmadas. Informações anuais de evento, banners, sponsors, tickets e demais
@@ -121,11 +124,10 @@ futuro consuma speakers e schedule sem acessar Sheets.
 
 GitHub Actions agendado não garante execução exatamente no minuto configurado;
 cinco minutos é a frequência desejada, não um SLA. A adoção deve confirmar
-limites de uso do GitHub e cotas da Google Sheets/Drive API. Nesta branch, o
-build está configurado para exportação estática em `out/`, e o Hosting continua
-apontando para o projeto `iwdcerrado-2023`. O build local foi validado; a leitura
-da planilha e o deploy real ainda dependem das credenciais e da coluna
-`Publicado?` na aba `Palestrantes`.
+limites de uso do GitHub, cotas da Google Sheets/Drive API e limites de build
+do projeto Vercel. O build está configurado para exportação estática em `out/`.
+O deploy real depende das credenciais da Vercel e da coluna `Publicado?` na
+aba `Palestrantes`.
 
 ## Migração e validação
 
@@ -147,7 +149,6 @@ da planilha e o deploy real ainda dependem das credenciais e da coluna
    edição seguinte copiando o modelo e manter as anteriores arquivadas.
 
 O critério de conclusão é a edição ativa poder ser atualizada nas planilhas,
-validada e publicada pelo workflow sem edição manual de arquivos de conteúdo,
-sem expor colunas privadas e sem mudar o destino atual do site. O futuro app
-deve conseguir consumir o contrato JSON sem ler a planilha nem depender de
-código específico do Next.js.
+validada e publicada na Vercel pelo workflow sem edição manual de arquivos de
+conteúdo e sem expor colunas privadas. O futuro app deve conseguir consumir o
+contrato JSON sem ler a planilha nem depender de código específico do Next.js.

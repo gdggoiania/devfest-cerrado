@@ -1,0 +1,79 @@
+name: Sync event content and deploy to Vercel
+'on':
+  push:
+    branches:
+      - 'y'
+      - 'feat/sheets-content-pipeline'
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build_and_deploy:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: vercel-event-content
+      cancel-in-progress: false
+    env:
+      EVENT_EDITION: ${{ vars.EVENT_EDITION || '2026' }}
+      EVENT_SPREADSHEET_ID: ${{ vars.EVENT_SPREADSHEET_ID || '17WiY41YtbVv0IdDEVOOCNz-UGpy4VTF6oVzktWG_Uzs' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            public/event-media
+            .cache/event-media-${{ env.EVENT_EDITION }}.json
+          key: event-media-${{ env.EVENT_EDITION }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            event-media-${{ env.EVENT_EDITION }}-
+      - id: sync-content
+        run: npm run sync:content
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+      - name: Install Vercel CLI
+        if: github.event_name != 'schedule' || steps.sync-content.outputs.changed == 'true'
+        run: npm install --global vercel@68.6.0
+      - name: Deploy preview to Vercel
+        id: deploy-preview
+        if: (github.event_name == 'push' && github.ref != 'refs/heads/y') || github.event_name == 'workflow_dispatch'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          test -n "$VERCEL_TOKEN" || { echo "::error::Configure o segredo VERCEL_TOKEN."; exit 1; }
+          test -n "$VERCEL_ORG_ID" || { echo "::error::Configure o segredo VERCEL_ORG_ID."; exit 1; }
+          test -n "$VERCEL_PROJECT_ID" || { echo "::error::Configure o segredo VERCEL_PROJECT_ID."; exit 1; }
+          vercel pull --yes --environment=preview --token="$VERCEL_TOKEN"
+          vercel build --token="$VERCEL_TOKEN"
+          vercel deploy --prebuilt --token="$VERCEL_TOKEN"
+      - name: Deploy production to Vercel
+        id: deploy-production
+        if: (github.event_name == 'schedule' && steps.sync-content.outputs.changed == 'true') || (github.event_name == 'push' && github.ref == 'refs/heads/y')
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          test -n "$VERCEL_TOKEN" || { echo "::error::Configure o segredo VERCEL_TOKEN."; exit 1; }
+          test -n "$VERCEL_ORG_ID" || { echo "::error::Configure o segredo VERCEL_ORG_ID."; exit 1; }
+          test -n "$VERCEL_PROJECT_ID" || { echo "::error::Configure o segredo VERCEL_PROJECT_ID."; exit 1; }
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          vercel build --prod --token="$VERCEL_TOKEN"
+          vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+      - uses: actions/cache/save@v4
+        if: always() && steps.sync-content.outcome == 'success' && (steps.deploy-preview.outcome == 'success' || steps.deploy-production.outcome == 'success')
+        with:
+          path: |
+            public/event-media
+            .cache/event-media-${{ env.EVENT_EDITION }}.json
+          key: ${{ steps.sync-content.outputs.cache_key }}
