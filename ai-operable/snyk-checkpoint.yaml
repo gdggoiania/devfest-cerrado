@@ -1,0 +1,19 @@
+# fix-snyk checkpoint — commit this file alone: chore: update snyk checkpoint (SKILL.md step 16)
+---
+skill: fix-snyk
+skill-version: 2.3.0
+severity-threshold: medium
+result:
+  sca:
+    found: 15
+    fixed: 5
+    unfixable: 10
+  sast:
+    found: 4
+    fixed: 4
+    unfixable: 0
+scan:
+  sca: true
+  sast: true
+clean: false
+summary: "SCA: 5 achados corrigidos e 10 alertas LGPL-3.0 pendentes de revisão de licença; SAST: 4 achados corrigidos, 0 restantes."
