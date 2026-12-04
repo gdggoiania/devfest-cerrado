@@ -440,6 +440,16 @@ const readMediaManifest = async (filePath) => {
   }
 };
 
+const isDriveFileUnavailable = (error) =>
+  [403, 404].includes(error?.response?.status);
+
+const useDefaultSpeakerPhoto = (speaker) => {
+  console.warn(
+    `Aviso: a foto de "${speaker.name}" não está acessível pela conta de serviço. Usando a imagem padrão.`
+  );
+  speaker.photo = DEFAULT_SPEAKER_PHOTO;
+};
+
 const downloadSpeakerPhotos = async (client, speakers, edition) => {
   const manifestPath = path.resolve(
     ".cache",
@@ -467,7 +477,11 @@ const downloadSpeakerPhotos = async (client, speakers, edition) => {
         `${DRIVE_API}/${encodeURIComponent(fileId)}?fields=id,name,mimeType,size,md5Checksum`
       );
       metadata = response.data;
-    } catch {
+    } catch (error) {
+      if (isDriveFileUnavailable(error)) {
+        useDefaultSpeakerPhoto(speaker);
+        continue;
+      }
       throw new Error(
         `Não consegui ler a foto de "${speaker.name}" no Drive. Compartilhe o arquivo com a conta de serviço do workflow.`
       );
@@ -503,7 +517,11 @@ const downloadSpeakerPhotos = async (client, speakers, edition) => {
           "arraybuffer"
         );
         media = Buffer.from(response.data);
-      } catch {
+      } catch (error) {
+        if (isDriveFileUnavailable(error)) {
+          useDefaultSpeakerPhoto(speaker);
+          continue;
+        }
         throw new Error(
           `Não consegui baixar a foto de "${speaker.name}" no Drive.`
         );
