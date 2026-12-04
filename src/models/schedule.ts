@@ -5,6 +5,7 @@ export interface Schedule {
     room: string;
     track?: string;
     topic?: string;
+    presenters?: string[];
     speaker_id?: number | string;
     speakers?: {
       topic?: string;

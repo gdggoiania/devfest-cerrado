@@ -16,6 +16,7 @@ const DRIVE_API = "https://www.googleapis.com/drive/v3/files";
 const PUBLIC_DIR = path.resolve("public");
 const SCHEDULE_RANGE_NAME = "Programação Completa";
 const SPEAKER_RANGE_NAME = "Palestrantes";
+const DEFAULT_SPEAKER_PHOTO = "/speakers/aDefinir.png";
 
 const normalize = (value) =>
   String(value ?? "")
@@ -127,16 +128,6 @@ export function parseSpeakers(rows) {
     const title = cellText(row, titleColumn);
     const photoSource = optionalValue(row, columns, "Link da foto");
 
-    if (published && !title) {
-      throw new Error(
-        `Palestrantes, linha ${rowNumber}: speaker publicado sem título da palestra.`
-      );
-    }
-    if (published && !photoSource) {
-      throw new Error(
-        `Palestrantes, linha ${rowNumber}: speaker publicado sem link da foto.`
-      );
-    }
     if (publishedIds.has(id)) {
       throw new Error(
         `Palestrantes, linha ${rowNumber}: há mais de um registro publicado para "${name}". Deixe apenas um registro como publicado.`
@@ -174,7 +165,7 @@ export function parseSpeakers(rows) {
       ),
       isMentor: normalize(activityType).includes("mentoria"),
       photoSource,
-      photo: "",
+      photo: photoSource ? "" : DEFAULT_SPEAKER_PHOTO,
       social_media: {
         instagram: "",
         twitter: "",
@@ -187,12 +178,6 @@ export function parseSpeakers(rows) {
   });
 
   const publishedSpeakers = allSpeakers.filter((speaker) => speaker.showOnSite);
-  if (publishedSpeakers.length === 0) {
-    throw new Error(
-      'Nenhum speaker está publicado. Marque "Sim" em "Publicado?" para os registros aprovados.'
-    );
-  }
-
   return { allSpeakers, publishedSpeakers };
 }
 
@@ -228,17 +213,44 @@ const parseSessionCell = (value, speakers, rowNumber, track) => {
   const text = String(value ?? "").trim();
   if (!text || text === "-") return null;
 
-  const matchedSpeakers = speakerMatches(text, speakers);
-  const uniqueSpeakers = matchedSpeakers.filter(
-    (speaker, index, matches) =>
-      matches.findIndex((candidate) => candidate.id === speaker.id) === index
-  );
   const lines = text
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter(Boolean);
+  const unlistedPresenterLines = lines.filter((line) =>
+    /^Pessoas sem perfil\s*:/i.test(line)
+  );
+  if (unlistedPresenterLines.length > 1) {
+    throw new Error(
+      `Programação Completa, linha ${rowNumber}, trilha "${track}": use apenas uma linha "Pessoas sem perfil:".`
+    );
+  }
+  const presenters = unlistedPresenterLines.length
+    ? unlistedPresenterLines[0]
+        .replace(/^Pessoas sem perfil\s*:/i, "")
+        .split(";")
+        .map((name) => name.trim())
+        .filter(Boolean)
+    : [];
+  if (unlistedPresenterLines.length && presenters.length === 0) {
+    throw new Error(
+      `Programação Completa, linha ${rowNumber}, trilha "${track}": informe os nomes após "Pessoas sem perfil:", separados por ponto e vírgula.`
+    );
+  }
+  const speakerText = lines
+    .filter((line) => !/^Pessoas sem perfil\s*:/i.test(line))
+    .join("\n");
+  const matchedSpeakers = speakerMatches(speakerText, speakers);
+  const uniqueSpeakers = matchedSpeakers.filter(
+    (speaker, index, matches) =>
+      matches.findIndex((candidate) => candidate.id === speaker.id) === index
+  );
 
-  if (uniqueSpeakers.length === 0 && !isNonSpeakerSession(text)) {
+  if (
+    uniqueSpeakers.length === 0 &&
+    presenters.length === 0 &&
+    !isNonSpeakerSession(speakerText)
+  ) {
     throw new Error(
       `Programação Completa, linha ${rowNumber}, trilha "${track}": não consegui associar o nome do palestrante. Revise o texto da célula.`
     );
@@ -254,8 +266,9 @@ const parseSessionCell = (value, speakers, rowNumber, track) => {
   const title = topic || titleLine;
   const onlyMetadata = /^(keynote|palestra|workshop|painel)$/i.test(title);
   return {
-    title: onlyMetadata ? text : title,
+    title: onlyMetadata ? speakerText : title,
     speakers: uniqueSpeakers,
+    presenters,
   };
 };
 
@@ -332,6 +345,9 @@ export function parseSchedule(rows, allSpeakers) {
         room: track?.room ?? "",
         track: track?.name ?? "",
         topic: session.title,
+        ...(session.presenters.length > 0
+          ? { presenters: session.presenters }
+          : {}),
         ...(speakerIds.length > 0
           ? {
               speaker_id: speakerIds[0],
@@ -433,6 +449,8 @@ const downloadSpeakerPhotos = async (client, speakers, edition) => {
   const manifest = { edition, speakers: {} };
   let changed = false;
   for (const speaker of speakers) {
+    if (!speaker.photoSource) continue;
+
     let fileId;
     try {
       fileId = driveFileId(speaker.photoSource);

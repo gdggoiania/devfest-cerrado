@@ -17,7 +17,7 @@ const ScheduleSection: React.FC<SpeakersSectionProps> = ({
 }) => {
   return (
     <>
-      {speakers.length && (
+      {schedule.length > 0 && (
         <Container id="schedule">
           <div>
             <h1 className={styles.Title}>Agenda</h1>
@@ -42,6 +42,7 @@ const ScheduleSection: React.FC<SpeakersSectionProps> = ({
                           allSpeakers={speakers}
                           {...speaker}
                           topic={speech.topic}
+                          presenters={speech.presenters}
                           speakers={speech.speakers}
                           room={speech.room}
                           track={speech.track}

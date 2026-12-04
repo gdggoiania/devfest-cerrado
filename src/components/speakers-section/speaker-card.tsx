@@ -15,7 +15,7 @@ const SpeakerCard: React.FC<SpeakerCardProps> = (speaker) => {
     <>
       <Image
         className={styles.card_image}
-        src={speaker.photo ? speaker.photo : ""}
+        src={speaker.photo || "/speakers/aDefinir.png"}
         alt={`Foto de ${speaker.name}`}
         width={250}
         height={250}
@@ -24,7 +24,7 @@ const SpeakerCard: React.FC<SpeakerCardProps> = (speaker) => {
         loading="lazy"
       />
       <h2 className={styles.card_name}>{speaker.name}</h2>
-      <p className={styles.card_topic}>{speaker.tech}</p>
+      {speaker.tech && <p className={styles.card_topic}>{speaker.tech}</p>}
       <SpeakerModal
         speaker={speaker}
         modalOpen={modalOpen}

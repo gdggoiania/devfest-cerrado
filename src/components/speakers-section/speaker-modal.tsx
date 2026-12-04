@@ -36,7 +36,7 @@ const SpeakerModal: React.FC<ModalProps> = ({
           <Image
             unoptimized
             className={styles.card_image}
-            src={speaker.photo ? speaker.photo : ""}
+            src={speaker.photo || "/speakers/aDefinir.png"}
             alt={`Foto ${speaker.name}`}
             width={100}
             height={100}
@@ -44,16 +44,20 @@ const SpeakerModal: React.FC<ModalProps> = ({
           />
           <div className={styles.modal_speaker_info_content}>
             <h1>{speaker.name}</h1>
-            <p>{speaker.tech}</p>
+            {speaker.tech && <p>{speaker.tech}</p>}
           </div>
         </div>
       </ModalHeader>
       <ModalBody className={styles.modal_body}>
-        <h2>{speaker.title}</h2>
-        <p>{speaker.topic}</p>
+        {speaker.title && <h2>{speaker.title}</h2>}
+        {speaker.topic && <p>{speaker.topic}</p>}
 
-        <h2>Mini bio</h2>
-        <p>{speaker.mini_bio}</p>
+        {speaker.mini_bio && (
+          <>
+            <h2>Mini bio</h2>
+            <p>{speaker.mini_bio}</p>
+          </>
+        )}
       </ModalBody>
       <ModalFooter className={styles.modal_footer}>
         {speaker.social_media && (

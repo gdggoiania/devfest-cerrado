@@ -89,6 +89,14 @@ Para publicar perfis seletivamente, a equipe adiciona `Publicado?` na aba
 `Palestrantes` e marca `Sim` apenas para perfis aprovados; valores vazios ou
 `Não` permanecem fora da saída.
 
+Campos opcionais ausentes não interrompem o sync. Um palestrante marcado
+`Sim` sem foto usa a imagem padrão do site; se a programação listar alguém que
+não esteja publicado, a sincronização falha para evitar uma agenda inconsistente.
+Para pessoas sem perfil na aba `Palestrantes`, a equipe pode adicionar uma linha
+`Pessoas sem perfil: Nome 1; Nome 2` na célula da sessão; esses nomes aparecem
+como texto simples, sem associação a perfil. Nomes não reconhecidos sem esse
+marcador continuam sendo erro de validação.
+
 O workflow usa a variável de repositório `EVENT_SPREADSHEET_ID` (com o ID da
 planilha atual como padrão) e o segredo `GOOGLE_SERVICE_ACCOUNT_JSON`. A conta
 de serviço precisa de acesso somente de leitura à planilha e a cada foto do

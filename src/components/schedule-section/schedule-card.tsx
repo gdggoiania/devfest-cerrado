@@ -9,6 +9,7 @@ interface ScheduleCardProps extends Speaker {
   allSpeakers: Array<Speaker>;
   room?: string;
   track?: string;
+  presenters?: string[];
   speakers?: {
     topic?: string;
     speaker_id?: number | string;
@@ -130,6 +131,10 @@ const ScheduleCard: React.FC<ScheduleCardProps> = (props) => {
         return "var(--white)";
     }
   };
+  const renderPresenters = () =>
+    props.presenters?.length ? (
+      <p>Participantes (sem perfil no site): {props.presenters.join(", ")}</p>
+    ) : null;
 
   return (
     <>
@@ -210,6 +215,7 @@ const ScheduleCard: React.FC<ScheduleCardProps> = (props) => {
                 </div>
               );
             })}
+            {renderPresenters()}
           </Row>
         </Col>
       )}
@@ -225,6 +231,7 @@ const ScheduleCard: React.FC<ScheduleCardProps> = (props) => {
                 <span className={styles.margin_right_15}>{props.topic}</span>
               </div>
             </Row>
+            {renderPresenters()}
             {props.photo && (
               <Row className={styles.display_inline_block}>
                 <div className={styles.div_wrapper}>
