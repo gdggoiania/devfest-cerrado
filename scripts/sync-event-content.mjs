@@ -29,6 +29,14 @@ const normalize = (value) =>
 const slugify = (value) =>
   normalize(value).replace(/\s+/g, "-").replace(/^-|-$/g, "");
 
+const safePathSegment = (value) => {
+  const segment = String(value).replace(/[^a-zA-Z0-9_-]/g, "_");
+  if (!segment || segment === "." || segment === "..") {
+    throw new Error("Identificador de palestrante inválido para caminho de arquivo.");
+  }
+  return segment;
+};
+
 const cellText = (row, column) => String(row?.[column] ?? "").trim();
 
 const parseTimeRange = (value) => {
@@ -502,7 +510,8 @@ const downloadSpeakerPhotos = async (client, speakers, edition) => {
         `Não consegui validar o tamanho da foto de "${speaker.name}" ou ela excede 10 MB.`
       );
     }
-    const photoPath = `/event-media/${edition}/speakers/${speaker.id}${extension}`;
+    const speakerFileId = safePathSegment(speaker.id);
+    const photoPath = `/event-media/${edition}/speakers/${speakerFileId}${extension}`;
     const target = path.join(PUBLIC_DIR, photoPath.slice(1));
     const sourceHash = createHash("sha256").update(fileId).digest("hex");
     const previous = previousManifest.speakers?.[speaker.id];

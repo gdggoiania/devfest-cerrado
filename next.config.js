@@ -5,7 +5,12 @@ const nextConfig = {
   trailingSlash: true,
   images: {
     loader: "custom",
-    domains: ["firebasestorage.googleapis.com"],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "firebasestorage.googleapis.com",
+      },
+    ],
     loaderFile: "./akamai-loader.js",
   },
 };
